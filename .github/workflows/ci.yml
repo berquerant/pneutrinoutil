@@ -41,7 +41,10 @@ jobs:
       - name: Setup mise
         uses: jdx/mise-action@v5.3.0
       - name: Setup Buildx
-        uses: berquerant/reusable-workflows/actions/setup-buildx@v0.10.1
+        run: |
+          docker buildx version
+          docker buildx create --name mybuilder --use
+          docker buildx inspect --bootstrap
       - name: Build
         run: ./task build:images
 
