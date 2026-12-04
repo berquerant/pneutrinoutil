@@ -13,6 +13,7 @@ import (
 	mcpserver "github.com/berquerant/pneutrinoutil/mcp/server"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestMCPServer_ToolsAndResources(t *testing.T) {
@@ -103,6 +104,54 @@ func TestMCPServer_ToolsAndResources(t *testing.T) {
 		assert.Contains(t, toolNames, "get_neutrino_info")
 		assert.Contains(t, toolNames, "get_config_skeleton")
 		assert.Contains(t, toolNames, "check_process")
+	})
+
+	t.Run("tool annotations", func(t *testing.T) {
+		tools, err := clientSession.ListTools(ctx, nil)
+		require.NoError(t, err)
+		require.NotNil(t, tools)
+
+		expected := map[string]*mcp.ToolAnnotations{
+			"synthesize": {
+				ReadOnlyHint:    false,
+				DestructiveHint: new(false),
+				IdempotentHint:  false,
+				OpenWorldHint:   new(true),
+			},
+			"list_models": {
+				ReadOnlyHint:   true,
+				IdempotentHint: true,
+				OpenWorldHint:  new(false),
+			},
+			"get_neutrino_info": {
+				ReadOnlyHint:   true,
+				IdempotentHint: true,
+				OpenWorldHint:  new(true),
+			},
+			"get_config_skeleton": {
+				ReadOnlyHint:   true,
+				IdempotentHint: true,
+				OpenWorldHint:  new(false),
+			},
+			"check_process": {
+				ReadOnlyHint:    false,
+				DestructiveHint: new(false),
+				IdempotentHint:  true,
+				OpenWorldHint:   new(true),
+			},
+		}
+
+		got := make(map[string]*mcp.ToolAnnotations, len(tools.Tools))
+		for _, tool := range tools.Tools {
+			got[tool.Name] = tool.Annotations
+		}
+
+		assert.Equal(t, len(expected), len(got))
+		for name, want := range expected {
+			ann, ok := got[name]
+			require.True(t, ok, "missing annotations for tool %s", name)
+			assert.Equal(t, want, ann, "annotations mismatch for tool %s", name)
+		}
 	})
 
 	t.Run("call get_config_skeleton", func(t *testing.T) {

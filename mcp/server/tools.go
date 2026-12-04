@@ -76,6 +76,12 @@ func RegisterTools(server *mcp.Server, cfg *Config) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "synthesize",
 		Description: "Synthesize singing voice WAV audio from a MusicXML score using NEUTRINO. Supports local direct execution ('standalone' mode) or via pneutrinoutil-server REST API ('api' mode). In API mode, returns immediately with a requestId unless wait=true is specified.",
+		Annotations: &mcp.ToolAnnotations{
+			ReadOnlyHint:    false,
+			DestructiveHint: new(false),
+			IdempotentHint:  false,
+			OpenWorldHint:   new(true),
+		},
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, params SynthesizeParams) (*mcp.CallToolResult, any, error) {
 		runner := getRunner(params.Options)
 		res, err := runner.Synthesize(ctx, &params)
@@ -99,6 +105,12 @@ func RegisterTools(server *mcp.Server, cfg *Config) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "list_models",
 		Description: "List available NEUTRINO singer voice models (e.g. MERROW, KIRITAN, ZUNDAMON). In standalone mode, scans local model directory; in API mode, returns known available models.",
+		Annotations: &mcp.ToolAnnotations{
+			ReadOnlyHint:   true,
+			IdempotentHint: true,
+			// API mode returns a static list; standalone scans local neutrinoDir only.
+			OpenWorldHint:  new(false),
+		},
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, params ListModelsParams) (*mcp.CallToolResult, any, error) {
 		runner := getRunner(params.Options)
 		models, err := runner.ListModels(ctx, params.Options)
@@ -122,6 +134,11 @@ func RegisterTools(server *mcp.Server, cfg *Config) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "get_neutrino_info",
 		Description: "Get version and system information about the NEUTRINO synthesis engine and pneutrinoutil setup.",
+		Annotations: &mcp.ToolAnnotations{
+			ReadOnlyHint:   true,
+			IdempotentHint: true,
+			OpenWorldHint:  new(true),
+		},
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, params GetInfoParams) (*mcp.CallToolResult, any, error) {
 		runner := getRunner(params.Options)
 		inf, err := runner.GetInfo(ctx, params.Options)
@@ -145,6 +162,11 @@ func RegisterTools(server *mcp.Server, cfg *Config) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "get_config_skeleton",
 		Description: "Get default synthesis configuration template (YAML or JSON) showing all supported parameters.",
+		Annotations: &mcp.ToolAnnotations{
+			ReadOnlyHint:   true,
+			IdempotentHint: true,
+			OpenWorldHint:  new(false),
+		},
 	}, func(_ context.Context, _ *mcp.CallToolRequest, params GetConfigSkeletonParams) (*mcp.CallToolResult, any, error) {
 		c, err := ctl.NewDefaultConfig()
 		if err != nil {
@@ -172,6 +194,13 @@ func RegisterTools(server *mcp.Server, cfg *Config) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "check_process",
 		Description: "Check the status of a background synthesis job submitted in API mode by its requestId. If finished with success and downloadWav=true, downloads the WAV file.",
+		Annotations: &mcp.ToolAnnotations{
+			// downloadWav=true writes a WAV file under workDir.
+			ReadOnlyHint:    false,
+			DestructiveHint: new(false),
+			IdempotentHint:  true,
+			OpenWorldHint:   new(true),
+		},
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, params CheckProcessParams) (*mcp.CallToolResult, any, error) {
 		runner := getRunner(params.Options)
 		res, err := runner.CheckProcess(ctx, &params)
