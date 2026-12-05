@@ -5,11 +5,11 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/bump-version.yml':
         - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@v5.3.0'
+        - 'jdx/mise-action@v5.5.0'
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
         - 'berquerant/reusable-workflows@v0.10.2'
-        - 'jdx/mise-action@v5.3.0'
+        - 'jdx/mise-action@v5.5.0'
     '.github/workflows/tag.yml':
         - 'actions/checkout@v7.0.1'
 dependencies:
@@ -30,8 +30,8 @@ dependencies:
         commit: 'sha1-f87e5991a6d7451dcb8d9637bfbc97413f497069'
         owner_id: 5429470
         repo_id: 288485773
-    'jdx/mise-action@v5.3.0':
-        ref: 'v5.3.0'
-        commit: 'sha1-924e7c586e33d7d4bae9c14e26c5d22e2beb6e78'
+    'jdx/mise-action@v5.5.0':
+        ref: 'v5.5.0'
+        commit: 'sha1-7e2b3c3d1450331892809a84e22e30e3f52c1e92'
         owner_id: 216188
         repo_id: 738284564
