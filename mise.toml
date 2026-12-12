@@ -5,7 +5,7 @@
 go = "1.27.5"
 node = "26.13.1"
 pnpm = "12.18.0"
-python = "3.15.2"
+python = "3.15.3"
 uv = "0.13.13"
 
 # CLI Tools
