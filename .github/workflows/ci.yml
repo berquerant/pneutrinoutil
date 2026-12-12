@@ -39,7 +39,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup mise
-        uses: jdx/mise-action@v5.5.0
+        uses: jdx/mise-action@v5.6.0
       - name: Setup Buildx
         uses: berquerant/reusable-workflows/actions/setup-buildx@v0.11.0
       - name: Build
