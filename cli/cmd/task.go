@@ -3,7 +3,7 @@ package cmd
 import (
 	"slices"
 
-	"github.com/berquerant/execx"
+	"github.com/berquerant/pneutrinoutil/cli/task"
 	"github.com/berquerant/pneutrinoutil/pkg/set"
 )
 
@@ -25,13 +25,13 @@ func prepareTaskEntrypoint(taskNames, include, exclude []string) []string {
 	return r
 }
 
-func prepareAdditionalEnviron(whiteList []string) execx.Env {
-	environ := execx.EnvFromEnviron()
+func prepareAdditionalEnviron(whiteList []string) task.Env {
+	environ := task.EnvFromEnviron()
 	if slices.Contains(whiteList, "all") {
 		return environ
 	}
 
-	r := execx.NewEnv()
+	r := task.NewEnv()
 	for _, key := range whiteList {
 		if value, ok := environ.Get(key); ok {
 			r.Set(key, value)

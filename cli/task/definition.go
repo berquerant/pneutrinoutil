@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/berquerant/execx"
 	"github.com/berquerant/pneutrinoutil/cli/ctl"
 	"github.com/goccy/go-yaml"
 )
@@ -41,8 +40,9 @@ func (g Generator) dyldLibraryPath() string {
 	return strings.Join(xs, ":") + ":"
 }
 
-func (g Generator) env() execx.Env {
-	e := g.c.Env()
+func (g Generator) env() Env {
+	e := NewEnv()
+	e.Merge(g.c.Env())
 	e.Set("ResultDestDir", g.dir.ResultDestDir())
 	e.Set("Score", g.c.Score)
 	e.Set("Play", g.play)
@@ -53,9 +53,9 @@ func (g Generator) env() execx.Env {
 	return e
 }
 
-func (g Generator) executableTasksV3() *execx.ExecutableTasks {
-	tasks := execx.NewTasks().
-		Add(execx.NewTask(
+func (g Generator) executableTasksV3() *ExecutableTasks {
+	tasks := NewTasks().
+		Add(NewTask(
 			"init",
 			fmt.Sprintf(`export DYLD_LIBRARY_PATH="$DYLD_LIBRARY_PATH"
 chmod 755 %[1]s/*
@@ -65,7 +65,7 @@ mkdir -p "${ResultDestDir}"`,
 				g.dir.BinDir(),
 				g.dir.MusicXMLDir(),
 			))).
-		Add(execx.NewTask(
+		Add(NewTask(
 			"MusicXMLtoLabel",
 			fmt.Sprintf(
 				`%s/musicXMLtoLabel \
@@ -77,7 +77,7 @@ mkdir -p "${ResultDestDir}"`,
 				g.dir.FullDir(),
 				g.dir.MonoDir(),
 			))).
-		Add(execx.NewTask(
+		Add(NewTask(
 			"NEUTRINO",
 			fmt.Sprintf(
 				`%[1]s/neutrino \
@@ -103,7 +103,7 @@ mkdir -p "${ResultDestDir}"`,
 					return ""
 				}(),
 			))).
-		Add(execx.NewTask(
+		Add(NewTask(
 			"cleanup",
 			fmt.Sprintf(
 				`cp %[1]s/${BASENAME}.* "%[2]s/${BASENAME}.musicxml" "${ResultDestDir}/"
@@ -128,10 +128,10 @@ fi`,
 				g.dir.PWD(),
 			)))
 
-	return execx.NewExecutableTasks(tasks, g.env())
+	return NewExecutableTasks(tasks, g.env())
 }
 
-func (g Generator) ExecutableTasks() (*execx.ExecutableTasks, error) {
+func (g Generator) ExecutableTasks() (*ExecutableTasks, error) {
 	if strings.Contains(g.c.NeutrinoVersion, "v3.") {
 		return g.executableTasksV3(), nil
 	}
