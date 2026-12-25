@@ -9,7 +9,6 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/berquerant/execx"
 	"github.com/berquerant/pneutrinoutil/cli/ctl"
 	"github.com/berquerant/pneutrinoutil/cli/info"
 	"github.com/berquerant/pneutrinoutil/cli/task"
@@ -101,13 +100,8 @@ func (r *StandaloneRunner) Synthesize(ctx context.Context, params *SynthesizePar
 
 	var logBuf bytes.Buffer
 	shell := "bash"
-	runErr := tasks.IntoScript(shell).Runner(func(cmd *execx.Cmd) error {
-		cmd.Dir = dir.NeutrinoDir()
-		cmd.Stdout = &logBuf
-		cmd.Stderr = &logBuf
-		slog.Debug("executing standalone task", slog.String("dir", cmd.Dir), slog.Any("args", cmd.Args))
-		return cmd.Exec()
-	})
+	slog.Debug("executing standalone task", slog.String("dir", dir.NeutrinoDir()), slog.String("shell", shell))
+	runErr := tasks.Run(ctx, shell, dir.NeutrinoDir(), &logBuf, &logBuf)
 
 	logOutput := logBuf.String()
 	if runErr != nil {

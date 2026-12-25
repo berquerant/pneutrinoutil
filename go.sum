@@ -42,8 +42,6 @@ github.com/aws/aws-sdk-go-v2/service/sts v1.56.0 h1:DOdTh+3VuXXLYSP4WVU86eInoCun
 github.com/aws/aws-sdk-go-v2/service/sts v1.56.0/go.mod h1:4ahSZmLh0i3JnZlNIe8n6JyJTul+3aHLvXvi8MHspVQ=
 github.com/aws/smithy-go v1.29.0 h1:Ab/tU0YZ/n8dgnbV9LOit9rB1HXhL8/yNVt4akZLasc=
 github.com/aws/smithy-go v1.29.0/go.mod h1:YE2RhdIuDbA5E5bTdciG9KrW3+TiEONeUWCqxX9i1Fc=
-github.com/berquerant/execx v0.14.0 h1:vB+QZvDHJBzKnSS2dnGF/gL4CUSWQLwO4sgkglJIQxg=
-github.com/berquerant/execx v0.14.0/go.mod h1:naiJDcFPwOC2wXbUNoQfTLCqiwe/SxPA3FEy0Dkt68o=
 github.com/berquerant/goconfig v0.6.1 h1:HrucKNzx2hAqyV6uNRL5+0dTWSQWrwwmmJSd+Cetct8=
 github.com/berquerant/goconfig v0.6.1/go.mod h1:vAy38hln7TVou23V74gIJD1EtC0zDlBDIdufvpZWdeg=
 github.com/berquerant/structconfig v0.13.0 h1:Ic2vQecRAFFRcOZRL8ks94jecJo9muALOPWzKE/+tPo=

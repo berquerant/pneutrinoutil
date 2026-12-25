@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/berquerant/execx"
 	"github.com/berquerant/pneutrinoutil/pkg/pathx"
 )
 
@@ -26,8 +25,8 @@ type Dir struct {
 	now         time.Time
 }
 
-func (d Dir) Env() execx.Env {
-	e := execx.NewEnv()
+func (d Dir) Env() Env {
+	e := NewEnv()
 	e.Set("WORKDIR", d.workDir)
 	// e.Set("NEUTRINODIR", d.neutrinoDir)
 	return e

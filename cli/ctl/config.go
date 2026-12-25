@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/berquerant/execx"
 	"github.com/berquerant/pneutrinoutil/cli/info"
 	"github.com/berquerant/pneutrinoutil/pkg/pathx"
 	"github.com/berquerant/structconfig"
@@ -50,10 +49,10 @@ func (c Config) envMap() map[string]any {
 	}
 }
 
-func (c Config) Env() execx.Env {
-	e := execx.NewEnv()
+func (c Config) Env() map[string]string {
+	e := make(map[string]string)
 	for k, v := range c.envMap() {
-		e.Set(k, fmt.Sprint(v))
+		e[k] = fmt.Sprint(v)
 	}
 	return e
 }

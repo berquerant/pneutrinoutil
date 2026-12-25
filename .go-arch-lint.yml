@@ -17,8 +17,6 @@ vendors:
     in: al.essio.dev/pkg/shellescape
   aws:
     in: github.com/aws/**
-  execx:
-    in: github.com/berquerant/execx
   structconfig:
     in: github.com/berquerant/structconfig
   mysql:
@@ -146,19 +144,15 @@ deps:
       - cli-info
     canUse:
       - cobra
-      - execx
   cli-ctl:
     mayDependOn:
       - cli-info
     canUse:
       - cobra
       - structconfig
-      - execx
   cli-task:
     mayDependOn:
       - cli-ctl
-    canUse:
-      - execx
   mockcli:
     mayDependOn:
       - cli-cmd
@@ -257,7 +251,6 @@ deps:
       - cli-task
       - cli-info
     canUse:
-      - execx
       - mcp-sdk
   mcp:
     mayDependOn:

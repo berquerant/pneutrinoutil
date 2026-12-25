@@ -10,7 +10,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/berquerant/execx"
 	"github.com/berquerant/pneutrinoutil/cli/ctl"
 	"github.com/berquerant/pneutrinoutil/cli/task"
 	"github.com/berquerant/pneutrinoutil/pkg/logx"
@@ -124,10 +123,7 @@ pneutrinoutil --neutrinoDir /path/to/NEUTRINO --workDir /path/to/install-result 
 		}
 
 		shell, _ := cmd.Flags().GetString("shell")
-		return tasks.IntoScript(shell).Runner(func(cmd *execx.Cmd) error {
-			cmd.Dir = dir.NeutrinoDir()
-			slog.Info("exec", "dir", cmd.Dir, "args", cmd.Args)
-			return cmd.Exec()
-		})
+		slog.Info("exec", "dir", dir.NeutrinoDir(), "shell", shell)
+		return tasks.Exec(shell, dir.NeutrinoDir())
 	},
 }

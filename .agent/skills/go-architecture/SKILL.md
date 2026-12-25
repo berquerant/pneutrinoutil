@@ -98,7 +98,7 @@ Every Go package in the project has an explicit purpose, strictly delimited inte
 | **Handler** | [`server/handler`](server/handler) | HTTP Echo request handlers & Swagger docs | `domain`, `echox`, `repo`, `task`, `cli-ctl` | `echo`, `asynq` |
 | **Server** | [`server/server`](server/server) | HTTP Echo router & DI assembly | `domain`, `infra`, `repo`, `server-config`, `server-handler` | `asynq`, `echo`, `swagger` |
 | **Worker** | [`worker/worker`](worker/worker) | Asynq background worker execution | `domain`, `infra`, `repo`, `task`, `worker-config` | `asynq` |
-| **CLI** | [`cli/cmd`](cli/cmd) | Cobra CLI commands | `cli-ctl`, `cli-task`, `cli-info` | `cobra`, `execx` |
+| **CLI** | [`cli/cmd`](cli/cmd) | Cobra CLI commands | `cli-ctl`, `cli-task`, `cli-info` | `cobra` |
 
 > [!NOTE]
 > `commonVendors` configured in [`.go-arch-lint.yml`](.go-arch-lint.yml) (`yaml`, `shellescape`) and `commonComponents` (`alog`, `domain`, `logx`, `pathx`, `set`, `version`) may be imported anywhere across all layers unless explicitly prohibited.
@@ -259,7 +259,7 @@ The outermost layer contains runnable binaries, HTTP servers, workers, and CLI t
   - Sets up the Asynq worker server and registers `PneutrinoutilProcessor` handlers.
 - **`cli/cmd`**:
   - May depend on: `cli-ctl`, `cli-task`, `cli-info`
-  - Can use vendors: `cobra`, `execx`
+  - Can use vendors: `cobra`
   - Builds the command hierarchy (`root`, `task`, `info`, `version`) for the standalone CLI.
 
 ---

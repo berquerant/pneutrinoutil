@@ -1,0 +1,113 @@
+package task
+
+import (
+	"fmt"
+	"os"
+	"regexp"
+	"strings"
+)
+
+// Env represents a set of environment variables.
+type Env map[string]string
+
+// EnvFromEnviron creates a new [Env] from [os.Environ].
+func EnvFromEnviron() Env {
+	return EnvFromSlice(os.Environ())
+}
+
+// NewEnv creates a new empty [Env].
+func NewEnv() Env {
+	return Env(make(map[string]string))
+}
+
+// EnvFromSlice creates a new [Env] from strings in the form "key=value".
+func EnvFromSlice(envSlice []string) Env {
+	env := NewEnv()
+	for _, x := range envSlice {
+		xs := strings.SplitN(x, "=", 2)
+		if len(xs) != 2 {
+			continue
+		}
+		env.Set(xs[0], xs[1])
+	}
+	return env
+}
+
+func (e Env) Get(key string) (string, bool) {
+	v, ok := e[key]
+	return v, ok
+}
+
+func (e Env) Set(key, value string) {
+	if _, ok := e[key]; ok {
+		value = e.Expand(value)
+	}
+	e[key] = value
+}
+
+func (e Env) Merge(other map[string]string) {
+	for k, v := range other {
+		e.Set(k, v)
+	}
+}
+
+// IntoSlice converts into os.Environ format.
+func (e Env) IntoSlice() []string {
+	result := make([]string, 0, len(e))
+	for k, v := range e {
+		result = append(result, fmt.Sprintf("%s=%s", k, v))
+	}
+	return result
+}
+
+const expandMaxAttempts = 10
+
+// Expand expands environment variables in target.
+func (e Env) Expand(target string) string {
+	var (
+		originalTarget = target
+		result         string
+		count          int
+		missingKeys    = map[string]bool{}
+	)
+
+	get := func(key string) string {
+		if value, found := e[key]; found {
+			return value
+		}
+		missingKeys[key] = true
+		return fmt.Sprintf("${%s}", key)
+	}
+
+	for result = os.Expand(target, get); result != target && count < expandMaxAttempts; count++ {
+		target = result
+		result = os.Expand(result, get)
+	}
+
+	missingKey2Replaces := map[string][]bool{}
+	for key := range missingKeys {
+		re, err := regexp.Compile(fmt.Sprintf(`\$(%[1]s\b|\{%[1]s\})`, regexp.QuoteMeta(key)))
+		if err != nil {
+			continue
+		}
+		found := re.FindAllString(originalTarget, -1)
+		replaces := make([]bool, len(found))
+		for i, x := range found {
+			replaces[i] = !strings.Contains(x, "{")
+		}
+		missingKey2Replaces[key] = replaces
+	}
+
+	countMap := map[string]int{}
+	replaceMissing := func(key string) string {
+		index := countMap[key]
+		countMap[key]++
+		if replaces, found := missingKey2Replaces[key]; found {
+			if index < len(replaces) && replaces[index] {
+				return fmt.Sprintf("$%s", key)
+			}
+		}
+		return fmt.Sprintf("${%s}", key)
+	}
+	return os.Expand(result, replaceMissing)
+}
