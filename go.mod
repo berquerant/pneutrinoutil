@@ -10,7 +10,7 @@ require (
 	github.com/aws/aws-sdk-go-v2 v1.51.0
 	github.com/aws/aws-sdk-go-v2/config v1.34.1
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.119.1
-	github.com/aws/smithy-go v1.31.1
+	github.com/aws/smithy-go v1.32.0
 	github.com/berquerant/structconfig v0.13.0
 	github.com/go-sql-driver/mysql v1.11.0
 	github.com/goccy/go-yaml v1.19.2
