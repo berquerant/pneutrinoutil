@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "baseBranches": [
+  "baseBranchPatterns": [
     "main"
   ],
   "customManagers": [
@@ -9,8 +9,8 @@
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "pnpm/pnpm",
       "description": "Manage pnpm version in ui/Dockerfile",
-      "fileMatch": [
-        "^ui/Dockerfile$"
+      "managerFilePatterns": [
+        "/^ui/Dockerfile$/"
       ],
       "matchStrings": [
         "PNPM_VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)"
@@ -21,8 +21,8 @@
       "datasourceTemplate": "docker",
       "depNameTemplate": "kindest/node",
       "description": "Manage KIND_NODE_IMAGE version in mise.toml",
-      "fileMatch": [
-        "^mise.toml$"
+      "managerFilePatterns": [
+        "/^mise.toml$/"
       ],
       "matchStrings": [
         "KIND_NODE_IMAGE = \"kindest/node:(?<currentValue>v\\d+\\.\\d+\\.\\d+)\""
@@ -38,78 +38,49 @@
   "packageRules": [
     {
       "addLabels": [
-        "docker"
-      ],
-      "description": "Group docker dependencies",
-      "groupName": "docker({{updateType}}): {{depName}}",
-      "matchDatasources": [
-        "docker"
-      ]
-    },
-    {
-      "addLabels": [
-        "go"
-      ],
-      "description": "Group go dependencies",
-      "groupName": "go({{updateType}}) in {{#if packageFileDir}}{{packageFileDir}}{{else}}root{{/if}}",
-      "matchDatasources": [
-        "go"
-      ]
-    },
-    {
-      "addLabels": [
-        "mise"
-      ],
-      "description": "Group mise tool updates",
-      "matchManagers": [
-        "mise"
-      ]
-    },
-    {
-      "addLabels": [
         "node"
       ],
-      "description": "Group node updates across mise and Dockerfile",
-      "groupName": "node",
+      "description": "Group non-major node updates across mise and Dockerfile",
+      "groupName": "node({{updateType}})",
       "matchPackageNames": [
         "node",
         "docker.io/library/node"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
       ]
     },
     {
       "addLabels": [
         "pnpm"
       ],
-      "description": "Group pnpm updates across mise, Dockerfile, and package.json",
-      "groupName": "pnpm",
+      "description": "Group non-major pnpm updates across mise, Dockerfile, and package.json",
+      "groupName": "pnpm({{updateType}})",
       "matchPackageNames": [
         "pnpm",
         "pnpm/pnpm",
         "@pnpm/exe"
-      ]
-    },
-    {
-      "addLabels": [
-        "go"
       ],
-      "description": "Group Go language updates across mise, go.mod, and Dockerfile",
-      "groupName": "go",
-      "matchPackageNames": [
-        "go",
-        "golang",
-        "docker.io/library/golang"
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
       ]
     },
     {
       "addLabels": [
         "swag"
       ],
-      "description": "Group Swag CLI and Go module updates",
-      "groupName": "swag",
+      "description": "Group non-major Swag CLI and Go module updates",
+      "groupName": "swag({{updateType}})",
       "matchPackageNames": [
         "swag",
         "github.com/swaggo/swag",
         "github.com/swaggo/swag/v2"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
       ]
     }
   ],
