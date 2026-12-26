@@ -20,7 +20,7 @@ stern = "1.35.0"
 swag = "1.16.6"
 yq = "4.55.1"
 "aqua:boyter/scc" = "4.1.0"
-"pipx:lizard" = "1.26.1"
+"pipx:lizard" = "1.26.2"
 
 [env]
 SERVER_HOST = "127.0.0.1"
