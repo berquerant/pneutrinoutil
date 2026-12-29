@@ -232,7 +232,7 @@ Configured as `commonComponents` in [`.go-arch-lint.yml`](.go-arch-lint.yml). An
   - LTSV handler: [`NewLTSVLogger`](pkg/logx/log.go#L19-L22), [`NewLTSVHandler`](pkg/logx/log.go#L29-L34).
   - Helper attributes: [`logx.Err(err)`](pkg/logx/util.go#L9-L14), [`logx.JSON(key, val)`](pkg/logx/util.go#L21-L23), [`logx.Array(key, vals...)`](pkg/logx/util.go#L25-L31).
 - [`pkg/pathx`](pkg/pathx): Filesystem helpers.
-  - Functions: [`EnsureDir`](pkg/pathx/path.go#L17-L25), [`EnsureFile`](pkg/pathx/path.go#L27-L35), [`Exist`](pkg/pathx/path.go#L60-L65), [`Basename`](pkg/pathx/path.go#L95-L104).
+  - Functions: [`EnsureDir`](pkg/pathx/path.go), [`Exist`](pkg/pathx/path.go), [`Basename`](pkg/pathx/path.go).
   - Result naming: [`ResultElement`](pkg/pathx/result.go#L20-L25) and [`ParseResultElement`](pkg/pathx/result.go#L52-L82) for standard result naming patterns (`basename__YYYYMMDDHHMMSS_timestamp_salt`).
 - [`pkg/set`](pkg/set): Generic mathematical set [`Set[T comparable]`](pkg/set/set.go#L13) with `In`, `Len`, `Diff`, and `IntoSlice`.
 - [`pkg/uuid`](pkg/uuid): UUID generator wrapper (`uuid.New() string`).
@@ -264,34 +264,7 @@ The outermost layer contains runnable binaries, HTTP servers, workers, and CLI t
 
 ---
 
-## 3. Code Generation Patterns
-
-### goconfig (Go Tool Dependency)
-
-The project uses [`github.com/berquerant/goconfig`](https://github.com/berquerant/goconfig) for type-safe functional configuration builders.
-
-- **Tool declaration in [`go.mod`](go.mod#L5)**:
-  ```text
-  tool github.com/berquerant/goconfig
-  ```
-- **Directive in code** (e.g., [`pkg/pathx/path.go`](pkg/pathx/path.go#L10)):
-  ```go
-  //go:generate go tool goconfig -field "Mode os.FileMode|Truncate bool" -option -output path_config_generated.go
-  ```
-- **Generated Output**: Produces `*_generated.go` containing `ConfigBuilder`, `ConfigOption`, `WithMode`, `WithTruncate`, etc.
-- **Task Commands**:
-  - Clean generated files:
-    ```bash
-    ./task gen:clean
-    ```
-    (Executes `find . -name "*_generated.go" -type f -delete` and cleans tools).
-  - Regenerate all code and Swagger specs:
-    ```bash
-    ./task gen
-    ```
-    (Executes `go generate ./...` followed by `swag init` and UI client generation).
-
----
+## 3. Build Metadata
 
 ### Build Metadata Injection via ldflags
 
