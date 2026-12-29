@@ -240,7 +240,7 @@ run = "./bin/env.sh ./bin/ddl.sh drop mysql ${TEST_MYSQL_DATABASE}"
 # --- Gen Tasks ---
 
 [tasks.gen]
-depends = ["gen:ignore-tmp", "gen:go-generate", "gen:swag"]
+depends = ["gen:ignore-tmp", "gen:swag"]
 
 [tasks."gen:ignore-tmp"]
 description = "Ensure tmp/go.mod exists with module ignore"
@@ -250,14 +250,7 @@ run = [
 ]
 
 [tasks."gen:clean"]
-depends = ["gen:clean-go-generated", "gen:clean-tools"]
-
-[tasks."gen:go-generate"]
-description = "Go generate"
-run = "go generate ./..."
-
-[tasks."gen:clean-go-generated"]
-run = "find . -name \"*_generated.go\" -type f -delete"
+depends = ["gen:clean-tools"]
 
 [tasks."gen:clean-tools"]
 run = "rm -rf ./bin/tools"

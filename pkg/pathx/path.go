@@ -7,62 +7,11 @@ import (
 	"strings"
 )
 
-//go:generate go tool goconfig -field "Mode os.FileMode|Truncate bool" -option -output path_config_generated.go
+const defaultDirPermission = 0755
 
-const (
-	defaultDirPermission  = 0755
-	defaultFilePermission = 0644
-)
-
-func EnsureDir(path string, opt ...ConfigOption) error {
+func EnsureDir(path string) error {
 	slog.Debug("EnsureDir", slog.String("path", path))
-
-	c := NewConfigBuilder().
-		Mode(defaultDirPermission).
-		Build()
-	c.Apply(opt...)
-	return os.MkdirAll(path, c.Mode.Get())
-}
-
-func EnsureFile(path string, opt ...ConfigOption) error {
-	slog.Debug("EnsureFile", slog.String("path", path))
-
-	c := NewConfigBuilder().
-		Mode(defaultFilePermission).
-		Truncate(false).
-		Build()
-	c.Apply(opt...)
-	if err := EnsureDir(filepath.Dir(path)); err != nil {
-		return err
-	}
-	if c.Truncate.Get() {
-		if err := createOrTruncateFile(path); err != nil {
-			return err
-		}
-	} else if err := createFileIfNotExists(path); err != nil {
-		return err
-	}
-	return os.Chmod(path, c.Mode.Get())
-}
-
-func createOrTruncateFile(path string) error {
-	f, err := os.Create(path)
-	if err != nil {
-		return err
-	}
-	return f.Close()
-}
-
-func createFileIfNotExists(path string) error {
-	_, err := os.Stat(path)
-	switch {
-	case err == nil:
-		return nil
-	case os.IsNotExist(err):
-		return createOrTruncateFile(path)
-	default:
-		return err
-	}
+	return os.MkdirAll(path, defaultDirPermission)
 }
 
 type ExistType int
